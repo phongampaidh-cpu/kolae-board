@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kolae Adventure Board</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <!-- Google Fonts (Sarabun) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        kolae: {
+                            blue: '#1A4D9A',
+                            red: '#D32F2F',
+                            yellow: '#FBC02D',
+                            gold: '#D4AF37',
+                            light: '#f0f4f8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Hide main scrollbar to simulate physical board */
+            background-color: #e5e7eb;
+        }
+        
+        /* Custom scrollbar for panels if content overflows */
+        .panel-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .panel-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .panel-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .board-shadow {
+            box-shadow: 10px 0 20px -10px rgba(0,0,0,0.15), -10px 0 20px -10px rgba(0,0,0,0.15);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 25vh;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="font-sarabun text-gray-800 h-screen w-screen flex justify-center items-center">
+
+    <!-- Main Board Container (Simulating 240x60cm ratio roughly 4:1) -->
+    <div class="w-full h-full flex bg-white board-shadow relative">
+        
+        <!-- ================= LEFT PANEL (25% Width - 60cm) ================= -->
+        <section class="w-1/4 h-full bg-white border-r border-gray-200 p-6 flex flex-col gap-6 panel-scroll overflow-y-auto relative z-10 shadow-[4px_0_15px_rgba(0,0,0,0.05)]">
+            <div class="absolute top-0 left-0 w-full h-2 bg-kolae-blue"></div>
+            
+            <!-- ที่มาและความสำคัญ -->
+            <div class="mt-2">
+                <h3 class="text-2xl font-bold text-kolae-blue mb-3 border-b-2 border-kolae-yellow pb-2 inline-block">ที่มาและความสำคัญ</h3>
+                <p class="text-gray-700 text-lg leading-relaxed text-justify indent-8">
+                    คณิตศาสตร์เรื่องอัตราส่วนเป็นเนื้อหานามธรรมที่นักเรียน ม.1 เข้าใจยาก คณะผู้จัดทำจึงพัฒนาแอปพลิเคชันที่ใช้แนวคิดเกมมิฟิเคชัน ผสานอัตลักษณ์เรือกอและของปัตตานี เพื่อสร้างแรงจูงใจในการเรียน
+                </p>
+            </div>
+
+            <!-- วัตถุประสงค์ -->
+            <div class="bg-red-50 p-4 rounded-xl border-l-4 border-kolae-red">
+                <h4 class="font-bold text-xl text-kolae-red mb-2 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    วัตถุประสงค์
+                </h4>
+                <ul class="text-gray-800 text-lg list-decimal pl-6 space-y-1">
+                    <li>เพื่อพัฒนาแอปพลิเคชัน Kolae Adventure เรื่อง ตะลุยเกาะอัตราส่วน</li>
+                    <li>เพื่อศึกษาความพึงพอใจของนักเรียนที่มีต่อแอปพลิเคชัน</li>
+                </ul>
+            </div>
+
+            <!-- เครื่องมือและวิธีพัฒนา (ADDIE & FlutterFlow) -->
+            <div class="bg-blue-50 p-4 rounded-xl border-l-4 border-kolae-blue flex-grow flex flex-col">
+                <h4 class="font-bold text-xl text-kolae-blue mb-3 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    เครื่องมือและวิธีพัฒนา
+                </h4>
+                
+                <!-- FlutterFlow -->
+                <div class="flex items-center gap-3 bg-white p-2 rounded-lg border border-blue-200 mb-4 shadow-sm">
+                    <div class="bg-gray-800 text-white rounded p-1 flex items-center justify-center shrink-0 w-10 h-10">
+                        <span class="font-black text-xs">FF</span>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-gray-800">พัฒนาด้วย FlutterFlow</p>
+                        <p class="text-xs text-gray-600 leading-tight">แพลตฟอร์ม Low-code สำหรับสร้างแอปพลิเคชัน</p>
+                    </div>
+                </div>
+
+                <!-- ADDIE Timeline -->
+                <p class="text-sm font-bold text-gray-700 mb-2">กระบวนการพัฒนาระบบ (ADDIE Model)</p>
+                <div class="relative pl-3 flex-grow">
+                    <!-- Vertical Line -->
+                    <div class="absolute top-2 bottom-2 left-4 w-0.5 bg-blue-200"></div>
+                    
+                    <div class="space-y-3">
+                        <!-- Step 1 -->
+                        <div class="flex items-start gap-3 relative z-10">
+                            <div class="w-3 h-3 mt-1 rounded-full bg-blue-600 border-2 border-white shadow-sm shrink-0"></div>
+                            <div>
+                                <p class="text-[13px] text-gray-800 leading-tight"><strong class="text-blue-700 text-[14px]">Analysis (วิเคราะห์):</strong> เนื้อหาอัตราส่วน ม.1 และหลักการเกมมิฟิเคชัน</p>
+                            </div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex items-start gap-3 relative z-10">
+                            <div class="w-3 h-3 mt-1 rounded-full bg-teal-500 border-2 border-white shadow-sm shrink-0"></div>
+                            <div>
+                                <p class="text-[13px] text-gray-800 leading-tight"><strong class="text-teal-700 text-[14px]">Design (ออกแบบ):</strong> โครงสร้างแอปแบ่งเป็น 3 เกาะ (ง่าย ➔ กลาง ➔ ยาก)</p>
+                            </div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex items-start gap-3 relative z-10">
+                            <div class="w-3 h-3 mt-1 rounded-full bg-yellow-500 border-2 border-white shadow-sm shrink-0"></div>
+                            <div>
+                                <p class="text-[13px] text-gray-800 leading-tight"><strong class="text-yellow-700 text-[14px]">Development (พัฒนา):</strong> สร้างหน้าจอ UI ระบบคะแนน XP และรางวัล ด้วย FlutterFlow</p>
+                            </div>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="flex items-start gap-3 relative z-10">
+                            <div class="w-3 h-3 mt-1 rounded-full bg-orange-500 border-2 border-white shadow-sm shrink-0"></div>
+                            <div>
+                                <p class="text-[13px] text-gray-800 leading-tight"><strong class="text-orange-700 text-[14px]">Implementation (นำไปใช้):</strong> ให้ครูผู้สอน 3 คน และนักเรียน 35 คน ทดลองใช้งาน</p>
+                            </div>
+                        </div>
+                        <!-- Step 5 -->
+                        <div class="flex items-start gap-3 relative z-10">
+                            <div class="w-3 h-3 mt-1 rounded-full bg-green-500 border-2 border-white shadow-sm shrink-0"></div>
+                            <div>
+                                <p class="text-[13px] text-gray-800 leading-tight"><strong class="text-green-700 text-[14px]">Evaluation (ประเมิน):</strong> วัดคุณภาพจากครูผู้สอน และความพึงพอใจจากนักเรียน</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CENTER PANEL (50% Width - 120cm) ================= -->
+        <section class="w-2/4 h-full bg-[#f8f9fa] flex flex-col relative panel-scroll overflow-y-auto">
+            <!-- Header Bar -->
+            <div class="bg-kolae-blue text-white p-6 shadow-md rounded-b-3xl mx-4 mt-0 relative overflow-hidden flex items-center justify-between">
+                <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48cGF0aCBkPSJNNTAgNDBMMjAgNzB2MTBMMzAgODBMMzAgNTB6IiBmaWxsPSIjRkZGRkZGIiBmaWxsLW9wYWNpdHk9IjAuNCIvPjwvc3ZnPg==')]"></div>
+                
+                <!-- Logo Left (School) -->
+                <div class="w-20 h-20 bg-black rounded-lg p-1 shadow-inner flex items-center justify-center relative z-10 overflow-hidden shrink-0">
+                    <img src="logobenpng.jpg" alt="Logo School" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/100x100/000/FFF?text=School'">
+                </div>
+
+                <!-- Text Center -->
+                <div class="text-center relative z-10 flex-grow px-4">
+                    <h1 class="text-4xl font-extrabold text-kolae-yellow drop-shadow-md mb-2">การพัฒนาแอปพลิเคชัน Kolae Adventure</h1>
+                    <h2 class="text-2xl font-bold mb-1">เรื่อง ตะลุยเกาะอัตราส่วน</h2>
+                    <p class="text-lg opacity-90 mb-3">รายวิชาคณิตศาสตร์พื้นฐาน สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 1</p>
+                    <div class="text-xs text-blue-100 flex justify-center gap-6 opacity-80">
+                        <p>ผู้จัดทำ: นายกฤติธี สังข์แก้ว, นายฆอยเดร แยนา, นายณัฐนนท์ ศรีมณี (ม.6)</p>
+                        <p>ครูที่ปรึกษา: นางสาวผ่องอำไพ ธรรมอริยสกุล, นายอนรรฆ นิอิสมัย</p>
+                        <p>โรงเรียนเบญจมราชูทิศ จ.ปัตตานี</p>
+                    </div>
+                </div>
+
+                <!-- Logo Right (App) -->
+                <div class="w-20 h-20 bg-[#fffde7] rounded-full shadow-inner flex items-center justify-center relative z-10 overflow-hidden shrink-0 border-[3px] border-kolae-yellow">
+                    <img src="logo-kolae-adventure.jpg" alt="Logo App" class="w-full h-full object-cover rounded-full" onerror="this.src='https://placehold.co/100x100/FFFDE7/1A4D9A?text=App'">
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-grow p-6 flex flex-col justify-center items-center gap-6">
+                
+                <h3 class="text-3xl font-black text-kolae-red text-center bg-white px-8 py-2 rounded-full shadow-sm border-2 border-red-100">
+                    แนวคิด "ขึ้นเรือกอและ ออกผจญภัย"
+                </h3>
+
+                <!-- Mockup App Screens Flow (Simulated) -->
+                <div class="flex justify-center items-center gap-4 w-full">
+                    <!-- Screen 1 -->
+                    <div class="w-1/4 bg-white rounded-2xl shadow-lg border-[6px] border-gray-800 p-2 flex flex-col relative aspect-[9/19]">
+                        <div class="w-full bg-blue-100 rounded-t-xl h-1/3 flex items-end justify-center pb-2 relative overflow-hidden">
+                            <span class="absolute top-2 left-2 text-[10px] bg-white px-2 py-0.5 rounded-full font-bold">1. หน้าแผนที่</span>
+                        </div>
+                        <div class="flex-grow bg-blue-50 rounded-b-xl flex flex-col items-center justify-center p-2 gap-2">
+                            <div class="w-10 h-10 bg-green-400 rounded-full border-2 border-white shadow"></div>
+                            <div class="w-10 h-10 bg-yellow-400 rounded-full border-2 border-white shadow"></div>
+                            <div class="w-10 h-10 bg-red-400 rounded-full border-2 border-white shadow"></div>
+                        </div>
+                    </div>
+                    
+                    <span class="text-2xl text-gray-400 font-bold">➔</span>
+
+                    <!-- Screen 2 -->
+                    <div class="w-1/4 bg-white rounded-2xl shadow-lg border-[6px] border-gray-800 p-2 flex flex-col relative aspect-[9/19]">
+                        <div class="w-full bg-teal-100 rounded-xl h-full flex flex-col p-2">
+                            <span class="text-[10px] bg-white px-2 py-0.5 rounded-full font-bold self-start mb-2">2. หน้าบทเรียน</span>
+                            <div class="w-full h-1/3 bg-white rounded shadow-sm mb-2"></div>
+                            <div class="w-full flex-grow bg-white rounded shadow-sm flex flex-col p-2 gap-1">
+                                <div class="w-full h-2 bg-gray-200 rounded"></div>
+                                <div class="w-3/4 h-2 bg-gray-200 rounded"></div>
+                                <div class="w-full h-2 bg-gray-200 rounded"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="text-2xl text-gray-400 font-bold">➔</span>
+
+                    <!-- Screen 3 -->
+                    <div class="w-1/4 bg-white rounded-2xl shadow-lg border-[6px] border-gray-800 p-2 flex flex-col relative aspect-[9/19]">
+                         <div class="w-full bg-indigo-100 rounded-xl h-full flex flex-col p-2">
+                            <span class="text-[10px] bg-white px-2 py-0.5 rounded-full font-bold self-start mb-2">3. ทำแบบฝึกหัด</span>
+                            <div class="w-full h-1/4 bg-white rounded shadow-sm mb-4"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-white h-8 rounded shadow-sm"></div>
+                                <div class="bg-white h-8 rounded shadow-sm"></div>
+                                <div class="bg-white h-8 rounded shadow-sm"></div>
+                                <div class="bg-white h-8 rounded shadow-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="text-2xl text-gray-400 font-bold">➔</span>
+
+                    <!-- Screen 4 -->
+                    <div class="w-1/4 bg-white rounded-2xl shadow-lg border-[6px] border-gray-800 p-2 flex flex-col relative aspect-[9/19]">
+                         <div class="w-full bg-yellow-50 rounded-xl h-full flex flex-col items-center justify-center p-2 text-center">
+                            <span class="absolute top-4 left-4 text-[10px] bg-white px-2 py-0.5 rounded-full font-bold shadow-sm">4. รับรางวัล</span>
+                            <div class="w-16 h-16 bg-kolae-gold rounded-full border-4 border-white shadow-md flex items-center justify-center mb-4">
+                                <span class="text-2xl">🏆</span>
+                            </div>
+                            <div class="text-xs font-bold text-kolae-blue">เรือกอและทองคำ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gamification Section -->
+                <div class="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mt-2">
+                    <h4 class="text-xl font-bold text-gray-800 mb-3 text-center">เกมมิฟิเคชันในแอปพลิเคชัน</h4>
+                    <div class="flex justify-around items-center text-center">
+                        <div>
+                            <div class="w-12 h-12 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl mb-1 shadow-inner">⭐</div>
+                            <p class="font-bold text-sm">สะสมคะแนน XP</p>
+                        </div>
+                        <div class="w-px h-10 bg-gray-200"></div>
+                        <div>
+                            <div class="w-12 h-12 mx-auto bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xl mb-1 shadow-inner">🗺️</div>
+                            <p class="font-bold text-sm">แบ่งด่าน 3 เกาะ</p>
+                        </div>
+                        <div class="w-px h-10 bg-gray-200"></div>
+                        <div>
+                            <div class="w-12 h-12 mx-auto bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-xl mb-1 shadow-inner">📈</div>
+                            <p class="font-bold text-sm">ระบบเลื่อนระดับ</p>
+                        </div>
+                        <div class="w-px h-10 bg-gray-200"></div>
+                        <div>
+                            <div class="w-12 h-12 mx-auto bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-xl mb-1 shadow-inner">🎁</div>
+                            <p class="font-bold text-sm">รางวัลความสำเร็จ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Code Placeholder -->
+                <div class="flex flex-col items-center mt-auto">
+                    <div class="w-24 h-24 bg-white p-2 border-2 border-dashed border-gray-400 rounded-lg flex items-center justify-center text-center text-gray-400 text-xs shadow-sm">
+                        [ วาง QR Code<br>ขนาด 5x5 ซม. ]
+                    </div>
+                    <p class="mt-2 font-bold text-kolae-blue text-lg">สแกนเพื่อทดลองเล่นแอปพลิเคชัน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= RIGHT PANEL (25% Width - 60cm) ================= -->
+        <section class="w-1/4 h-full bg-white border-l border-gray-200 p-6 flex flex-col gap-4 panel-scroll overflow-y-auto relative z-10 shadow-[-4px_0_15px_rgba(0,0,0,0.05)]">
+            <div class="absolute top-0 right-0 w-full h-2 bg-kolae-yellow"></div>
+            
+            <h3 class="text-2xl font-bold text-kolae-blue border-b-2 border-kolae-blue pb-2 mb-2 inline-block">ผลการประเมิน</h3>
+
+            <!-- Big Stats Box (Horizontal Layout to save space) -->
+            <div class="flex flex-col gap-2">
+                <div class="bg-blue-50 w-full p-2 rounded-lg border border-blue-100 flex items-center justify-between shadow-sm px-4">
+                    <div>
+                        <p class="text-xs text-gray-600 font-bold">นักเรียน (35 คน)</p>
+                        <span class="text-[10px] bg-blue-200 text-blue-800 px-2 rounded-full font-bold">ความพึงพอใจ</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-black text-kolae-blue">x̄ = 4.66</p>
+                        <p class="text-[10px] text-gray-500">มากที่สุด (S.D.=0.62)</p>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 w-full p-2 rounded-lg border border-yellow-100 flex items-center justify-between shadow-sm px-4">
+                     <div>
+                        <p class="text-xs text-gray-600 font-bold">ครูผู้สอน (3 คน)</p>
+                        <span class="text-[10px] bg-yellow-200 text-yellow-800 px-2 rounded-full font-bold">คุณภาพแอป</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-black text-kolae-gold">x̄ = 4.60</p>
+                         <p class="text-[10px] text-gray-500">มากที่สุด (S.D.=0.56)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="flex-grow flex flex-col justify-between mt-2 gap-3">
+                
+                <!-- Chart 1: Student -->
+                <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm h-1/2 flex flex-col">
+                    <h4 class="text-center text-[13px] font-bold text-[#1a5f9a] mb-1">ความพึงพอใจของนักเรียน จำแนกรายมิติ</h4>
+                    <p class="text-center text-[10px] text-gray-500 mb-1">ประเมินโดยนักเรียน จำนวน 35 คน (ภาพรวม x̄ = 4.66)</p>
+                    <div class="relative flex-grow w-full">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Teacher -->
+                <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm h-1/2 flex flex-col">
+                    <h4 class="text-center text-[13px] font-bold text-[#1a5f9a] mb-1">ผลการประเมินคุณภาพโดยครูผู้สอน จำแนกรายมิติ</h4>
+                    <p class="text-center text-[10px] text-gray-500 mb-1">ประเมินโดยครูผู้สอน จำนวน 3 คน (ภาพรวม x̄ = 4.60)</p>
+                    <div class="relative flex-grow w-full">
+                        <canvas id="teacherChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Conclusion -->
+            <div class="mt-2 bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm text-sm shrink-0">
+                <h4 class="font-bold text-gray-800 mb-2 flex items-center">
+                    <svg class="w-5 h-5 mr-1 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    สรุปผลและข้อเสนอแนะ
+                </h4>
+                <p class="text-[12px] text-gray-700 leading-relaxed text-justify mb-2">
+                    แอปพลิเคชันช่วยสร้างความพึงพอใจระดับมากที่สุด ด้วยการผสาน <strong class="text-kolae-blue">เกมมิฟิเคชัน</strong> กับอัตลักษณ์ <strong class="text-kolae-red">เรือกอและ</strong>
+                </p>
+                <p class="text-[11px] text-gray-500 border-t border-gray-200 pt-2 leading-tight">
+                    *เสนอแนะเพื่อพัฒนาต่อ: ปรับปรุงความเสถียรของระบบให้ลื่นไหลยิ่งขึ้น และเพิ่มเนื้อหาคณิตศาสตร์เรื่องสัดส่วน/ร้อยละ
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Register the datalabels plugin
+        Chart.register(ChartDataLabels);
+
+        // Custom plugin to draw the horizontal target line (4.50)
+        const targetLinePlugin = {
+            id: 'targetLine',
+            beforeDraw: (chart) => {
+                const {ctx, chartArea: {top, right, bottom, left}, scales: {y}} = chart;
+                ctx.save();
+                // Get Y coordinate for value 4.50
+                const yPos = y.getPixelForValue(4.50);
+                
+                // Draw dashed line
+                ctx.beginPath();
+                ctx.strokeStyle = '#D32F2F'; // Red color like in the original image
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 5]);
+                ctx.moveTo(left, yPos);
+                ctx.lineTo(right, yPos);
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        // Common Chart Options
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+                padding: { top: 20 } // space for labels
+            },
+            scales: {
+                y: {
+                    min: 1, // Set min to 1 according to image
+                    max: 5.5, // Leave space for numbers on top
+                    ticks: { 
+                        font: { family: 'Sarabun', size: 10 }, 
+                        stepSize: 1, // Step by 1 (1, 2, 3, 4, 5)
+                        callback: function(value) {
+                            if (value === 5.5) return ''; // Hide 5.5 tick
+                            return value;
+                        }
+                    },
+                    grid: { color: '#f3f4f6' },
+                    border: { display: false }
+                },
+                x: {
+                    ticks: { 
+                        font: { family: 'Sarabun', size: 11, weight: 'bold' },
+                        color: '#000',
+                        maxRotation: 0,
+                        autoSkip: false
+                    },
+                    grid: { display: false },
+                    border: { color: '#e5e7eb' }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    titleFont: { family: 'Sarabun' },
+                    bodyFont: { family: 'Sarabun' },
+                    backgroundColor: 'rgba(0,0,0,0.8)'
+                },
+                datalabels: {
+                    color: '#333',
+                    anchor: 'end',
+                    align: 'top',
+                    offset: 4,
+                    font: { family: 'Sarabun', weight: 'bold', size: 14 },
+                    formatter: (value) => value.toFixed(2)
+                }
+            }
+        };
+
+        // Labels for both charts
+        const labels = [['ด้านเนื้อหา', 'และความรู้'], ['ด้านการออกแบบ', 'และการใช้งาน'], ['ด้านแบบฝึกหัด', 'และระบบแอป'], ['ด้านภาพรวมและ', 'ความรู้สึกหลังใช้']];
+
+        window.onload = function() {
+            // ================= STUDENT CHART =================
+            const ctxStudent = document.getElementById('studentChart').getContext('2d');
+            // Gradient Blue
+            let gradientStudent = ctxStudent.createLinearGradient(0, 0, 0, 300);
+            gradientStudent.addColorStop(0, '#226db4'); 
+            gradientStudent.addColorStop(1, '#1a5f9a'); 
+
+            new Chart(ctxStudent, {
+                type: 'bar',
+                plugins: [targetLinePlugin],
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'ค่าเฉลี่ย (x̄)',
+                        data: [4.70, 4.67, 4.63, 4.61],
+                        backgroundColor: gradientStudent,
+                        borderRadius: {topLeft: 4, topRight: 4}, // Slightly rounded tops
+                        barPercentage: 0.6
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // ================= TEACHER CHART =================
+            const ctxTeacher = document.getElementById('teacherChart').getContext('2d');
+            // Gradient Gold/Yellow
+            let gradientTeacher = ctxTeacher.createLinearGradient(0, 0, 0, 300);
+            gradientTeacher.addColorStop(0, '#e69a28'); 
+            gradientTeacher.addColorStop(1, '#d89025'); 
+
+            new Chart(ctxTeacher, {
+                type: 'bar',
+                plugins: [targetLinePlugin],
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'ค่าเฉลี่ย (x̄)',
+                        data: [4.44, 4.56, 4.83, 4.67],
+                        backgroundColor: gradientTeacher,
+                        borderRadius: {topLeft: 4, topRight: 4}, // Slightly rounded tops
+                        barPercentage: 0.6
+                    }]
+                },
+                options: commonOptions
+            });
+        };
+    </script>
+</body>
+</html>
